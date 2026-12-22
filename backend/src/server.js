@@ -1,15 +1,21 @@
-import express from "express";
-import cors from "cors";
 import "dotenv/config";
+import mongoose from "mongoose";
+import app from "./app.js";
 
-const PORT = process.env.PORT;
-const app = express();
-app.use(cors());
+const PORT = process.env.PORT || 8080;
 
-app.get("/api/health", (req, res) => {
-  res.status(200).json({ msg: "200 OK" });
-});
+async function startServer() {
+  try {
+    await mongoose.connect(process.env.MONGO_URI);
+    console.log("Connected to MongoDB");
 
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
-});
+    app.listen(PORT, () => {
+      console.log(`Server running on http://localhost:${PORT}`);
+    });
+  } catch (error) {
+    console.error("Could not connect to MongoDB:", error.message);
+    process.exit(1);
+  }
+}
+
+startServer();
